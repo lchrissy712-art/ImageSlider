@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Night — Image Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Bebas+Neue&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold: #c9a96e; --gold-light: #e8d5b0;
+      --dark: #0a0a0a; --text: #f0ece4;
+      --muted: rgba(240,236,228,0.45);
+      --t: 900ms cubic-bezier(0.77,0,0.175,1);
+    }
+    html,body { width:100%; height:100%; background:var(--dark); color:var(--text); font-family:'DM Sans',sans-serif; overflow:hidden; }
+
+    header {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:28px 48px;
+      background:linear-gradient(to bottom,rgba(10,10,10,.85),transparent);
+    }
+    .logo { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; letter-spacing:.25em; color:var(--gold); }
+    .count { font-size:.75rem; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+
+    .slider { position:relative; width:100vw; height:100vh; overflow:hidden; }
+
+    .slide {
+      position:absolute; inset:0;
+      opacity:0; transform:scale(1.06);
+      transition:opacity var(--t), transform var(--t);
+      pointer-events:none;
+    }
+    .slide.active { opacity:1; transform:scale(1); pointer-events:all; }
+
+    /* ── Scene Backgrounds ── */
+    .bg { position:absolute; inset:0; }
+
+    /* 1 Mountains */
+    .s1 .bg { background:linear-gradient(175deg,#001d3d 0%,#003566 30%,#0077b6 60%,#90e0ef 85%,#caf0f8 100%); }
+    .s1 .bg::before {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:60%;
+      background:#001d3d;
+      clip-path:polygon(0 65%,8% 40%,15% 55%,24% 20%,32% 45%,42% 8%,50% 35%,58% 12%,67% 40%,75% 18%,83% 42%,90% 28%,100% 48%,100% 100%,0 100%);
+    }
+    .s1 .bg::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:60%;
+      background:linear-gradient(180deg,transparent 0%,#001d3d 100%);
+      clip-path:polygon(0 65%,8% 40%,15% 55%,24% 20%,32% 45%,42% 8%,50% 35%,58% 12%,67% 40%,75% 18%,83% 42%,90% 28%,100% 48%,100% 100%,0 100%);
+    }
+
+    /* 2 Ocean */
+    .s2 .bg { background:radial-gradient(ellipse at 30% 40%,#0096c7 0%,#0077b6 30%,#023e8a 60%,#03045e 100%); }
+    .s2 .bg::before {
+      content:''; position:absolute; inset:0;
+      background:repeating-linear-gradient(180deg,transparent 0,transparent 22px,rgba(255,255,255,.04) 22px,rgba(255,255,255,.04) 24px);
+    }
+    .s2 .bg::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:40%;
+      background:radial-gradient(ellipse 110% 60% at 50% 100%,rgba(0,180,255,.25) 0%,transparent 60%),
+                 linear-gradient(180deg,transparent,rgba(2,11,58,.9));
+    }
+
+    /* 3 Desert */
+    .s3 .bg { background:linear-gradient(170deg,#ff6b00 0%,#e85d04 20%,#dc2f02 45%,#9d0208 65%,#370617 100%); }
+    .s3 .bg::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 80% 40% at 50% 45%,rgba(255,160,0,.35) 0%,transparent 60%);
+    }
+    .s3 .bg::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:45%;
+      background:#1c0000;
+      clip-path:polygon(0 55%,12% 35%,22% 50%,33% 30%,44% 48%,55% 20%,66% 40%,77% 25%,88% 45%,100% 32%,100% 100%,0 100%);
+    }
+
+    /* 4 Forest */
+    .s4 .bg { background:linear-gradient(180deg,#0d2818 0%,#1a5c30 40%,#2d8b52 65%,#0d2818 100%); }
+    .s4 .bg::before {
+      content:''; position:absolute; inset:0;
+      background:repeating-linear-gradient(92deg,transparent 0,transparent 50px,rgba(0,0,0,.2) 50px,rgba(0,0,0,.2) 53px);
+    }
+    .s4 .bg::after {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(50,255,100,.06) 0%,transparent 70%),
+                 linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 40%,rgba(0,0,0,.6) 100%);
+    }
+
+    /* 5 City night */
+    .s5 .bg { background:linear-gradient(180deg,#020012 0%,#0d0d2e 40%,#1a1a4e 55%,#f7931e 78%,#ffd166 92%,#fff3b0 100%); }
+    .s5 .bg::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 50% 30% at 50% 78%,rgba(255,200,50,.5) 0%,rgba(255,140,0,.25) 45%,transparent 65%);
+    }
+    .s5 .bg::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:42%;
+      background:#050510;
+      clip-path:polygon(0 60%,4% 45%,8% 58%,12% 30%,15% 48%,19% 12%,22% 32%,26% 5%,30% 28%,34% 15%,38% 35%,41% 10%,45% 30%,49% 0%,53% 22%,57% 8%,60% 28%,64% 14%,68% 36%,72% 20%,76% 42%,80% 25%,84% 46%,88% 30%,92% 50%,96% 38%,100% 55%,100% 100%,0 100%);
+    }
+
+    /* 6 Aurora */
+    .s6 .bg { background:radial-gradient(ellipse at 50% 50%,#010d26 0%,#010d26 100%); }
+    .s6 .bg::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:75%;
+      background:
+        radial-gradient(ellipse 90% 55% at 20% 55%,rgba(0,255,170,.45) 0%,transparent 55%),
+        radial-gradient(ellipse 70% 45% at 65% 45%,rgba(100,0,255,.4) 0%,transparent 55%),
+        radial-gradient(ellipse 50% 35% at 50% 65%,rgba(0,200,255,.3) 0%,transparent 55%);
+      animation:aur 8s ease-in-out infinite alternate;
+    }
+    @keyframes aur {
+      0%  { opacity:.8; transform:scaleX(1)   skewY(0deg); }
+      50% { opacity:1;  transform:scaleX(1.08) skewY(1deg); }
+      100%{ opacity:.7; transform:scaleX(.95)  skewY(-1deg); }
+    }
+    .s6 .bg::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:35%;
+      background:#010d26;
+      clip-path:polygon(0 55%,10% 30%,18% 50%,28% 20%,38% 45%,50% 15%,62% 40%,72% 25%,82% 45%,92% 30%,100% 50%,100% 100%,0 100%);
+    }
+
+    /* 7 Glacier */
+    .s7 .bg { background:linear-gradient(180deg,#caf0f8 0%,#90e0ef 25%,#0096c7 55%,#023e8a 80%,#03045e 100%); }
+    .s7 .bg::before {
+      content:''; position:absolute; top:15%; left:5%; right:5%; height:55%;
+      background:rgba(255,255,255,.88);
+      clip-path:polygon(10% 90%,0 100%,100% 100%,90% 90%,87% 50%,82% 10%,77% 35%,72% 5%,65% 38%,58% 12%,53% 45%,47% 12%,42% 38%,36% 5%,30% 35%,25% 10%,20% 50%,15% 30%);
+      filter:drop-shadow(0 -15px 30px rgba(140,210,255,.7));
+    }
+    .s7 .bg::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(180deg,rgba(100,200,255,.2) 0%,transparent 40%,rgba(0,30,80,.6) 100%);
+    }
+
+    /* 8 Waterfall */
+    .s8 .bg { background:linear-gradient(160deg,#0a1a0a 0%,#1a4a1a 30%,#2d8b52 55%,#0d5c3a 75%,#003322 100%); }
+    .s8 .bg::before {
+      content:''; position:absolute; top:0; left:40%; right:40%; height:85%;
+      background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(200,245,255,.7) 40%,rgba(150,230,255,.4) 70%,transparent 100%);
+      clip-path:polygon(25% 0%,75% 0%,90% 100%,10% 100%);
+      filter:blur(3px);
+    }
+    .s8 .bg::after {
+      content:''; position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 45% 20% at 50% 88%,rgba(200,255,255,.3) 0%,transparent 60%),
+        linear-gradient(180deg,rgba(0,0,0,.45) 0%,transparent 35%,rgba(0,20,10,.6) 100%);
+    }
+
+    /* universal cinematic overlay */
+    .overlay {
+      position:absolute; inset:0; z-index:1;
+      background:
+        linear-gradient(to right,rgba(10,10,10,.68) 0%,rgba(10,10,10,.08) 55%,rgba(10,10,10,.45) 100%),
+        linear-gradient(to top,rgba(10,10,10,.85) 0%,transparent 50%);
+    }
+
+    /* caption */
+    .caption {
+      position:absolute; bottom:120px; left:10%; z-index:10; max-width:520px;
+      opacity:0; transform:translateY(28px);
+      transition:opacity 700ms ease 300ms, transform 700ms ease 300ms;
+    }
+    .slide.active .caption { opacity:1; transform:translateY(0); }
+    .tag {
+      display:inline-block; font-size:.65rem; letter-spacing:.3em; text-transform:uppercase;
+      color:var(--gold); border:1px solid var(--gold); padding:4px 12px; margin-bottom:18px;
+    }
+    .caption h2 {
+      font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,5vw,4rem);
+      font-weight:300; line-height:1.1; margin-bottom:14px;
+    }
+    .caption h2 em { font-style:italic; color:var(--gold-light); }
+    .caption p { font-size:.85rem; font-weight:300; color:var(--muted); line-height:1.7; max-width:360px; }
+
+    /* progress */
+    .prog { position:absolute; bottom:0; left:0; height:3px; background:var(--gold); width:0%; z-index:50; }
+
+    /* controls */
+    .controls { position:absolute; bottom:52px; left:10%; z-index:50; display:flex; gap:12px; }
+    .btn {
+      width:52px; height:52px;
+      border:1px solid rgba(201,169,110,.4); background:rgba(10,10,10,.5);
+      backdrop-filter:blur(8px); color:var(--gold); cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:background .3s,border-color .3s,transform .2s;
+    }
+    .btn:hover { background:var(--gold); color:var(--dark); border-color:var(--gold); transform:scale(1.05); }
+    .btn svg { width:18px; height:18px; fill:currentColor; }
+
+    /* dots */
+    .dots { position:absolute; bottom:68px; left:50%; transform:translateX(-50%); z-index:50; display:flex; gap:8px; }
+    .dot { height:6px; width:6px; border-radius:3px; background:var(--muted); cursor:pointer; transition:background .3s,width .3s; }
+    .dot.active { background:var(--gold); width:24px; }
+
+    /* thumbs */
+    .thumbs { position:absolute; right:48px; top:50%; transform:translateY(-50%); z-index:50; display:flex; flex-direction:column; gap:8px; }
+    .thumb {
+      width:56px; height:40px; cursor:pointer; opacity:.35;
+      border:2px solid transparent; transition:opacity .3s,border-color .3s,transform .3s; overflow:hidden;
+    }
+    .thumb div { width:100%; height:100%; background-size:cover; }
+    .thumb.active { opacity:1; border-color:var(--gold); transform:scale(1.08); }
+    .thumb:hover { opacity:.75; }
+
+    /* grain */
+    body::before {
+      content:''; position:fixed; inset:0; z-index:200; pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+      opacity:.35;
+    }
+    .vert { position:absolute; left:24px; top:50%; transform:translateY(-50%) rotate(-90deg); font-size:.6rem; letter-spacing:.35em; text-transform:uppercase; color:var(--muted); z-index:50; white-space:nowrap; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">City Night</div>
+  <div class="count" id="cnt">01 / 08</div>
+</header>
+
+<div class="slider" id="slider">
+  <div class="prog" id="prog"></div>
+  <div class="vert">Explore the World</div>
+
+  <div class="slide s1 active"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Nature</span><h2>Peaks Above <em>The Clouds</em></h2><p>Where silence meets sky — the summit offers a perspective few ever witness.</p></div>
+  </div>
+  <div class="slide s2"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Ocean</span><h2>Waves of <em>Infinite Blue</em></h2><p>The sea holds stories older than memory, each wave a whisper from the deep.</p></div>
+  </div>
+  <div class="slide s3"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Landscape</span><h2>Golden <em>Desert Light</em></h2><p>As the sun descends, the sands transform into a canvas of amber and shadow.</p></div>
+  </div>
+  <div class="slide s4"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Forest</span><h2>Into the <em>Ancient Wood</em></h2><p>Ancient trees stand as silent witnesses to centuries of rain, wind, and growth.</p></div>
+  </div>
+  <div class="slide s5"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Urban</span><h2>City of <em>Endless Light</em></h2><p>A metropolis never truly sleeps — its pulse beats on through the velvet night.</p></div>
+  </div>
+  <div class="slide s6"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Sky</span><h2>Dancing <em>Aurora Borealis</em></h2><p>The northern lights paint the heavens in colours no palette can truly capture.</p></div>
+  </div>
+  <div class="slide s7"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Arctic</span><h2>Edge of the <em>Frozen World</em></h2><p>Millennia of ice reveal a world sculpted by forces beyond human imagination.</p></div>
+  </div>
+  <div class="slide s8"><div class="bg"></div><div class="overlay"></div>
+    <div class="caption"><span class="tag">Waterfall</span><h2>Cascade of <em>Eternal Flow</em></h2><p>The waterfall roars in perpetual motion — a reminder that nature never rests.</p></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prev"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+    <button class="btn" id="next"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="thumbs" id="thumbs"></div>
+</div>
+
+<script>
+const thumbBg = [
+  'linear-gradient(160deg,#001d3d,#0077b6,#caf0f8)',
+  'linear-gradient(160deg,#03045e,#0096c7,#90e0ef)',
+  'linear-gradient(160deg,#ff6b00,#dc2f02,#370617)',
+  'linear-gradient(160deg,#0d2818,#2d8b52,#1a5c30)',
+  'linear-gradient(160deg,#020012,#1a1a4e,#f7931e)',
+  'linear-gradient(160deg,#010d26,rgba(0,255,170,.5),rgba(100,0,255,.4))',
+  'linear-gradient(160deg,#caf0f8,#0096c7,#03045e)',
+  'linear-gradient(160deg,#0a1a0a,#2d8b52,#003322)',
+];
+const slides=[...document.querySelectorAll('.slide')];
+const dotsEl=document.getElementById('dots');
+const thEl=document.getElementById('thumbs');
+let cur=0,timer;
+const DELAY=5000;
+
+slides.forEach((_,i)=>{
+  const d=document.createElement('div'); d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>{stop();go(i);start();}; dotsEl.appendChild(d);
+  const t=document.createElement('div'); t.className='thumb'+(i===0?' active':'');
+  const tp=document.createElement('div'); tp.style.background=thumbBg[i];
+  t.appendChild(tp); t.onclick=()=>{stop();go(i);start();}; thEl.appendChild(t);
+});
+const dots=[...document.querySelectorAll('.dot')];
+const thumbs=[...document.querySelectorAll('.thumb')];
+
+function go(n){
+  slides[cur].classList.remove('active'); dots[cur].classList.remove('active'); thumbs[cur].classList.remove('active');
+  cur=(n+slides.length)%slides.length;
+  slides[cur].classList.add('active'); dots[cur].classList.add('active'); thumbs[cur].classList.add('active');
+  document.getElementById('cnt').textContent=String(cur+1).padStart(2,'0')+' / 08';
+  resetProg();
+}
+const prog=document.getElementById('prog');
+function resetProg(){
+  prog.style.transition='none'; prog.style.width='0%';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ prog.style.transition=`width ${DELAY}ms linear`; prog.style.width='100%'; }));
+}
+function start(){ timer=setInterval(()=>go(cur+1),DELAY); resetProg(); }
+function stop(){ clearInterval(timer); }
+
+document.getElementById('next').onclick=()=>{stop();go(cur+1);start();};
+document.getElementById('prev').onclick=()=>{stop();go(cur-1);start();};
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){stop();go(cur+1);start();}
+  if(e.key==='ArrowLeft'){stop();go(cur-1);start();}
+});
+let tx=0;
+const sl=document.getElementById('slider');
+sl.addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX);
+sl.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){stop();go(cur+(dx<0?1:-1));start();}});
+start();
+</script>
+</body>
+</html>
